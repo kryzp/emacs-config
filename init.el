@@ -1,7 +1,11 @@
 
 ;; set default font
-(set-face-attribute 'default nil :font "Consolas" :height 110)
+(set-face-attribute 'default nil :font "Consolas" :height 120)
 (set-face-attribute 'variable-pitch nil :font "Helvetica" :height 120)
+
+;; org mode
+(setq org-hide-emphasis-markers t)
+(setq org-support-shift-select t)
 
 ;;;###autoload
 (defun unannoy-fonts ()
@@ -20,7 +24,7 @@
 (add-hook 'after-load-theme-hook #'unannoy-fonts)
 
 ;; default theme
-(load-theme 'modus-operandi)
+(load-theme 'modus-operandi t)
 
 ;; turn on delete selection mode
 (delete-selection-mode 1)
@@ -28,10 +32,14 @@
 ;; make emacs use the correct programs for commands
 (setq find-program "\"C:/Program Files/Git/usr/bin/find.exe\"")
 (setq grep-program "\"C:/Program Files/Git/usr/bin/grep.exe\"")
-(setq diff-command "\"C:/Program Files/Git/usr/bin/diff.exe\"")
-(setq ediff-diff-program diff-command)
+(setq diff-program "\"C:/Program Files/Git/usr/bin/diff.exe\"")
+(setq ls-program   "\"C:/Program Files/Git/usr/bin/ls.exe\"")
+
+(setq ediff-diff-program diff-program)
 (setq ediff-patch-program "\"C:/Program Files/Git/usr/bin/patch.exe\"")
 (setq grep-use-null-device nil) ;; avoids "NUL" device issues on Windows
+(setq insert-directory-program ls-program)
+(setq ls-lisp-use-insert-directory-program t)
 
 ;; turn off annoying ass bell sound
 (setq ring-bell-function 'ignore)
@@ -92,11 +100,24 @@
 ;; make slang files use C++ formatting
 (add-to-list 'auto-mode-alist '("\\.slang\\'" . c++-mode))
 
-;; add package MELPA
-(require 'package)
-(add-to-list 'package-archives
-             '("melpa" . "https://melpa.org/packages/") t)
-(package-initialize)
+;; add some custom functions
+(defun rename-current-buffer-file ()
+  "Renames current buffer and file it is visiting."
+  (interactive)
+  (let* ((name (buffer-name))
+         (filename (buffer-file-name))
+         (basename (file-name-nondirectory filename)))
+    (if (not (and filename (file-exists-p filename)))
+        (error "Buffer '%s' is not visiting a file." name)
+      (let ((new-name (read-file-name "New name: " (file-name-directory filename) basename nil basename)))
+        (if (get-buffer new-name)
+            (error "A buffer named '%s' already exists." new-name)
+          (rename-file filename new-name 1)
+          (rename-buffer new-name)
+          (set-visited-file-name new-name)
+          (set-buffer-modified-p nil)
+          (message "File '%s' renamed to '%s'."
+                   name (file-name-nondirectory new-name)))))))
 
 ;; force block cursor
 (setq-default cursor-type 'box)
@@ -109,6 +130,8 @@
       '(("gnu"   . "https://elpa.gnu.org/packages/")
 	("melpa" . "https://melpa.org/packages/")))
 
+(package-initialize)
+
 (unless (package-installed-p 'use-package)
   (package-refresh-contents)
   (package-install 'use-package))
@@ -117,6 +140,8 @@
 (setq use-package-always-ensure t)
 
 (use-package highlight-numbers :ensure t)
+
+(use-package haskell-mode :ensure t)
 
 (use-package ligature
   :config
@@ -141,7 +166,10 @@
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(custom-safe-themes
-   '("830877f4aab227556548dc0a28bf395d0abe0e3a0ab95455731c9ea5ab5fe4e1"
+   '("0250292c4ab731d115aee6f1c175e068fdd02affc6b8a6a42df440d01d866b85"
+     "00445e6f15d31e9afaa23ed0d765850e9cd5e929be5e8e63b114a3346236c44c"
+     "51ec7bfa54adf5fff5d466248ea6431097f5a18224788d0bd7eb1257a4f7b773"
+     "830877f4aab227556548dc0a28bf395d0abe0e3a0ab95455731c9ea5ab5fe4e1"
      "2b0fcc7cc9be4c09ec5c75405260a85e41691abb1ee28d29fcd5521e4fca575b"
      "57a29645c35ae5ce1660d5987d3da5869b048477a7801ce7ab57bfb25ce12d3e"
      "833ddce3314a4e28411edf3c6efde468f6f2616fc31e17a62587d6a9255f4633"
